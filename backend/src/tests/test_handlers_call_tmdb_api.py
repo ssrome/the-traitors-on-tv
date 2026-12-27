@@ -11,7 +11,7 @@ import os
 from handlers.call_tmdb_api.handler import handler, get_tmdb_info, save_to_algolia
 from os.path import join, dirname
 from dotenv import load_dotenv
-from tests.fixtures.sns_event import SNS_MESSAGE, SNS_MESSAGE_WITH_NO_SHOW_TYPE, EMPTY_SNS_MESSAGE, EMPTY_SNS_EVENT, INCORRECT_KEY_SNS_MESSAGE
+from tests.fixtures.sns_event import SNS_MESSAGE, SNS_MESSAGE_WITH_TEMP_DATA_TO_SHOW_TRUE, SNS_MESSAGE_WITH_NO_TEMP_DATA_TO_SHOW, SNS_MESSAGE_WITH_NO_SHOW_TYPE, EMPTY_SNS_MESSAGE, EMPTY_SNS_EVENT, INCORRECT_KEY_SNS_MESSAGE
 
 envs = {
     "TMDB_API": "https://example.com/api/",
@@ -66,6 +66,16 @@ def save_to_algolia_error_mock(mocker):
 def test_handler(get_tmdb_info_mock, get_tmdb_info_response_mock, set_env, save_to_algolia_mock):
     with patch.object(requests, "get", return_value=get_tmdb_info_response_mock) as stub:
         result = handler(SNS_MESSAGE, None)
+        assert result == '{"message": "231478 was saved"}'
+
+def test_handler_with_temp_data_to_show_is_true(set_env, save_to_algolia_mock):
+    with patch.object(requests, "get") as stub:
+        result = handler(SNS_MESSAGE_WITH_TEMP_DATA_TO_SHOW_TRUE, None)
+        assert result == '{"message": "231478 was saved"}'
+
+def test_handler_with_no_temp_data_to_show(get_tmdb_info_mock, get_tmdb_info_response_mock, set_env, save_to_algolia_mock):
+    with patch.object(requests, "get", return_value=get_tmdb_info_response_mock) as stub:
+        result = handler(SNS_MESSAGE_WITH_NO_TEMP_DATA_TO_SHOW, None)
         assert result == '{"message": "231478 was saved"}'
 
 def test_handler_with_no_show_type(get_tmdb_info_mock, get_tmdb_info_response_mock, set_env, save_to_algolia_mock):

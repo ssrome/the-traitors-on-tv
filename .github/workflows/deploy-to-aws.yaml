@@ -78,7 +78,7 @@ jobs:
 
       - name: Prepare layer packages
         run: |
-          make prepare-layers
+          make python-layer
 
       - name: Predeploy script
         run: |

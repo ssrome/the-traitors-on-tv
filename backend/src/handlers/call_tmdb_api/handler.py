@@ -21,34 +21,47 @@ def handler(event, context):
 
     snsMessage_json = json.loads(snsMessage)
 
+    date_now = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+    show_type = snsMessage_json["theTraitorsShowType"] if 'theTraitorsShowType' in snsMessage_json else None
+
+    temp_data_to_show = snsMessage_json["tempDataToShow"] if 'tempDataToShow' in snsMessage_json else False
+
     if 'objectID' in snsMessage_json:
-
       id = int(snsMessage_json["objectID"])
-
       string_id = str(id)
 
-      tmdb_response = get_tmdb_info(string_id, tmdb_api, tmdb_api_key)
+      if temp_data_to_show == False:
 
-      date_now = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        tmdb_response = get_tmdb_info(string_id, tmdb_api, tmdb_api_key)
+        
+        if tmdb_response.status_code == 200:
 
-      show_type = snsMessage_json["theTraitorsShowType"] if 'theTraitorsShowType' in snsMessage_json else None
-      
-      if tmdb_response.status_code == 200:
+          response_json = tmdb_response.json()
 
-        response_json = tmdb_response.json()
+          to_save = {** tmdb_response.json(), 'objectID': id, 'updatedTimestamp': date_now, 'theTraitorsShowType': show_type, 'tempDataToShow': temp_data_to_show }
 
-        to_save = {** tmdb_response.json(), 'objectID': id, 'updatedTimestamp': date_now, 'theTraitorsShowType': show_type }
+          saved_response_id = save_to_algolia(to_save)
+        
+          if(saved_response_id == string_id):
+            response = string_id + " was saved"
+
+          else:
+            response = string_id + " failed to save"
+          
+        else:
+          response = string_id + " failed to fetch"
+
+      elif temp_data_to_show == True:
+        to_save = {'objectID': id, 'updatedTimestamp': date_now, 'theTraitorsShowType': show_type, 'tempDataToShow': temp_data_to_show }
 
         saved_response_id = save_to_algolia(to_save)
-      
+        
         if(saved_response_id == string_id):
           response = string_id + " was saved"
 
         else:
           response = string_id + " failed to save"
-        
-      else:
-        response = string_id + " failed to fetch"
 
     else: 
       response = "There was an error"
