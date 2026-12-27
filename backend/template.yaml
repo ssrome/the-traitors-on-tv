@@ -186,15 +186,6 @@ Resources:
       CompatibleArchitectures:
         - x86_64
 
-  CallTmdbApiLayer:
-    Type: AWS::Serverless::LayerVersion
-    Properties:
-      ContentUri: src/layers/call_tmdb_api/python_layer_content.zip
-      CompatibleRuntimes:
-        - python3.14
-      CompatibleArchitectures:
-        - x86_64
-
   ShowIDsSNSTopicPolicy:
     Type: "AWS::SNS::TopicPolicy"
     Properties:
