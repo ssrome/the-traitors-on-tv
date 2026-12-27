@@ -4,6 +4,7 @@ import * as TestData from "../../../test-data/show";
 import { CommonModule } from "@angular/common";
 
 const show = TestData.show;
+const showWithoutImage = TestData.showWithoutImage;
 
 describe("CardsComponent", () => {
   const setup = async (overrides: any = {}) => {
@@ -78,5 +79,25 @@ describe("CardsComponent", () => {
         `S${show.next_episode_to_air.season_number} Ep.${show.next_episode_to_air.episode_number}`,
       ),
     ).toBeTruthy();
+  });
+
+  describe("image", () => {
+    it("should display the image from TMDB", async () => {
+      const overrides = { shows: [show] };
+      const { getByTestId } = await setup(overrides);
+
+      const testId = getByTestId("tmdb_image");
+
+      expect(testId).toBeTruthy();
+    });
+
+    it("should display the temporary image", async () => {
+      const overrides = { shows: [showWithoutImage] };
+      const { getByTestId } = await setup(overrides);
+
+      const testId = getByTestId("no_image_available");
+
+      expect(testId).toBeTruthy();
+    });
   });
 });
