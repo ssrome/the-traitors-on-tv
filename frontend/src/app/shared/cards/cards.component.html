@@ -3,12 +3,23 @@
     <mat-card class="card" appearance="outlined">
       <mat-card-header>
         <div class="card-image-container">
-          <img
-            class="card-image"
-            src="https://image.tmdb.org/t/p/w440_and_h660_face/{{
-              show?.poster_path
-            }}"
-          />
+          @if (show?.poster_path) {
+            <img
+              data-testid="tmdb_image"
+              class="card-image"
+              src="https://image.tmdb.org/t/p/w440_and_h660_face/{{
+                show?.poster_path
+              }}"
+            />
+          } @else {
+            <div class="card-image no_image_available_container">
+              <img
+                data-testid="no_image_available"
+                class="no_image_available"
+                src="image-svg-vector.svg"
+              />
+            </div>
+          }
         </div>
         <mat-card-title-group>
           <mat-card-title [attr.data-testid]="'show-name-' + show.id"

@@ -16,7 +16,19 @@
 
 .card-image {
   width: 120px;
+  height: 180px;
   flex-shrink: 0;
   margin-bottom: 16px;
   object-fit: cover;
+  border-radius: 0px;
+  border: 2px solid black;
+}
+
+.no_image_available_container {
+  background-color: rgb(191, 190, 190);
+}
+
+img.no_image_available {
+  width: 80px;
+  padding: 50px 20px;
 }
