@@ -29,12 +29,14 @@ def handler(event, context):
             for page in response_json["results"]:
                 tmdb_id = page["properties"]["TMDB_Id"]["number"]
                 tt_show_type = page["properties"]["Type"]["select"]["name"]
+                temp_data_to_show = page["properties"]["Temp_Data"]["checkbox"]
 
-                publish_to_sns(tmdb_id, tt_show_type)
+                publish_to_sns(tmdb_id, tt_show_type, temp_data_to_show)
                 
                 info_to_send.append({
                     "id": tmdb_id,
-                    "show_type": tt_show_type
+                    "show_type": tt_show_type,
+                    "temp_data_to_show": temp_data_to_show
                 })
             
             return json.dumps({
@@ -66,7 +68,7 @@ def get_info_from_notion(notion_url, notion_database_id, notion_secret_key, envi
 
     try:
 
-        url = notion_url + notion_database_id + "/query?filter_properties=kiTr&filter_properties=%60D%60%7B"
+        url = notion_url + notion_database_id + '/query'
     
         response = requests.post(url, json=filter, headers=headers)
         return response
@@ -77,11 +79,11 @@ def get_info_from_notion(notion_url, notion_database_id, notion_secret_key, envi
         raise e
 
 
-def publish_to_sns(id, show_type):
+def publish_to_sns(id, show_type, temp_data_to_show):
     client = boto3.client('sns')
     response = client.publish(
         TargetArn=os.environ.get('SNS_TOPIC'),
-        Message=json.dumps({"default":json.dumps({'objectID': id, "theTraitorsShowType": show_type})}),
+        Message=json.dumps({"default":json.dumps({'objectID': id, 'theTraitorsShowType': show_type, 'tempDataToShow': temp_data_to_show})}),
         MessageStructure='json'
     )
     print(response)

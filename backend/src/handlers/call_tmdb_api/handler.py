@@ -22,6 +22,7 @@ def handler(event, context):
     snsMessage_json = json.loads(snsMessage)
 
     if 'objectID' in snsMessage_json:
+      print(snsMessage_json["tempDataToShow"])
 
       id = int(snsMessage_json["objectID"])
 
