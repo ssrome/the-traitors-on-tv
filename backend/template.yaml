@@ -60,8 +60,29 @@ Globals:
     Environment:
       Variables:
         BUILD_ENV: "production"
+        TABLE_NAME:
+          Ref: showsDB
 
 Resources:
+  # Database
+  showsDB:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: "id"
+          AttributeType: "N"
+      BillingMode: PROVISIONED
+
+      KeySchema:
+        - AttributeName: "id"
+          KeyType: "HASH"
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1
+        WriteCapacityUnits: 1
+
   # SNS Topic
   ShowIDsSNSTopic:
     Type: AWS::SNS::Topic
