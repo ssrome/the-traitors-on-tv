@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  ttot-dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: ttot-dynamodb-local
+    ports:
+      - "8000:8000"
+    # Use in-memory storage for fast test execution
+    command: -jar DynamoDBLocal.jar -inMemory -sharedDb
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          '[ "$(curl -s -o /dev/null -I -w ''%{http_code}'' http://localhost:8000)" == "400" ]',
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    networks:
+      - app-network
+
+  # Admin UI for visualizing tables
+  ttot-dynamodb-admin:
+    image: aaronshaf/dynamodb-admin
+    container_name: ttot-dynamodb-admin
+    ports:
+      - "8001:8001"
+    environment:
+      - DYNAMO_ENDPOINT=http://ttot-dynamodb-local:8000
+    depends_on:
+      - ttot-dynamodb-local
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

@@ -20,6 +20,22 @@ update-req:
 uninstall-req:
 	pip uninstall -r requirements.txt -y
 
+createtable:
+	aws dynamodb create-table --cli-input-json file://.config/tables/shows.json --endpoint-url http://localhost:8000
+
+writeDataToTable:
+	aws dynamodb batch-write-item --endpoint-url http://localhost:8000 --request-items file://.config/data/shows.json
+
+setupTables: start-db
+	make createtable 
+	make writeDataToTable
+
+start-db:
+	docker-compose up -d
+
+stop-db:
+	docker-compose down
+
 remove-dependancies-for-tests:
 	bash remove-dependancies-for-tests.sh
 

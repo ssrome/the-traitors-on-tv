@@ -1,0 +1,15 @@
+{
+  "showsDB": [
+    {
+      "PutRequest": {
+        "Item": {
+          "createdAt": { "S": "2026-08-03T22:59:00.771Z" },
+          "id": { "N": "2" },
+          "temp_data": { "BOOL": false },
+          "type": { "S": "Main" },
+          "updatedAt": { "S": "2026-10-28T13:56:32.965Z" }
+        }
+      }
+    }
+  ]
+}
