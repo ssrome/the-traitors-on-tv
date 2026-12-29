@@ -4,6 +4,10 @@ services:
   ttot-dynamodb-local:
     image: amazon/dynamodb-local:latest
     container_name: ttot-dynamodb-local
+    environment:
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      AWS_DEFAULT_REGION: eu-west-1
     ports:
       - "8000:8000"
     # Use in-memory storage for fast test execution
@@ -17,6 +21,36 @@ services:
       interval: 5s
       timeout: 10s
       retries: 5
+    networks:
+      - app-network
+
+  ttot-dynamodb-init:
+    image: amazon/aws-cli:latest
+    container_name: ttot-dynamodb-init
+    depends_on:
+      - ttot-dynamodb-local
+    environment:
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      AWS_DEFAULT_REGION: eu-west-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until aws dynamodb list-tables --endpoint-url http://ttot-dynamodb-local:8000 > /dev/null 2>&1; do
+          echo "Waiting for DynamoDB Local..."
+          sleep 1
+        done
+
+        aws dynamodb create-table \
+          --endpoint-url http://ttot-dynamodb-local:8000 \
+          --table-name showsDB \
+          --attribute-definitions \
+              AttributeName=id,AttributeType=N \
+          --key-schema \
+              AttributeName=id,KeyType=HASH \
+          --provisioned-throughput \
+              ReadCapacityUnits=1,WriteCapacityUnits=1 \
+          || echo "Table already exists, skipping creation."
     networks:
       - app-network
 
@@ -35,4 +69,5 @@ services:
 
 networks:
   app-network:
+    name: app-network
     driver: bridge
