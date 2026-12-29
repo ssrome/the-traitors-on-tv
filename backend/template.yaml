@@ -62,6 +62,7 @@ Globals:
         BUILD_ENV: "production"
         TABLE_NAME:
           Ref: showsDB
+        DYNAMODB_ENDPOINT_URL: ""
 
 Resources:
   # Database
@@ -129,7 +130,6 @@ Resources:
               Ref: ShowIDsSNSTopic
       Policies:
         - AWSLambdaBasicExecutionRole
-
   GetIdsFromNotion:
     Type: AWS::Serverless::Function
     Properties:
@@ -157,8 +157,6 @@ Resources:
               Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
       Policies:
         - AWSLambdaBasicExecutionRole
-        - AmazonS3ObjectLambdaExecutionRolePolicy
-        - AmazonS3ReadOnlyAccess
         - Version: "2012-10-17"
           Statement:
             - Effect: Allow
@@ -166,6 +164,33 @@ Resources:
                 - "sns:Publish"
               Resource:
                 Ref: ShowIDsSNSTopic
+
+  GetNotionIdsSavedToDB:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/handlers/get_notion_ids_saved_to_db
+      Layers:
+        - !Ref PythonProjectLayer
+      Environment:
+        Variables:
+          NOTION_URL:
+            Ref: NotionUrl
+          NOTION_SECRET_KEY:
+            Ref: NotionSecretKey
+          NOTION_DATABASE_ID:
+            Ref: NotionDatabaseId
+          ENVIRONMENT_FILTER:
+            Fn::If: [isMain, "Prod", "Dev"]
+      Events:
+        ScheduleEvent:
+          Type: Schedule
+          Properties:
+            Enabled: True
+            Schedule:
+              Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - AmazonDynamoDBFullAccess
 
   # Lambda Permission
   InvokeCallTmdbApiRole:
@@ -196,6 +221,16 @@ Resources:
           - ""
           - - "/aws/lambda/"
             - Ref: GetIdsFromNotion
+
+  GetNotionIdsSavedToDBLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
+      LogGroupName:
+        Fn::Join:
+          - ""
+          - - "/aws/lambda/"
+            - Ref: GetNotionIdsSavedToDB
 
   #Layers
   PythonProjectLayer:
