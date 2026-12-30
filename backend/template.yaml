@@ -63,6 +63,8 @@ Globals:
         TABLE_NAME:
           Ref: showsDB
         DYNAMODB_ENDPOINT_URL: ""
+        ENVIRONMENT_FILTER:
+          Fn::If: [isMain, "Prod", "Dev"]
 
 Resources:
   # Database
@@ -70,12 +72,12 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       AttributeDefinitions:
-        - AttributeName: "id"
+        - AttributeName: "objectID"
           AttributeType: "N"
       BillingMode: PROVISIONED
 
       KeySchema:
-        - AttributeName: "id"
+        - AttributeName: "objectID"
           KeyType: "HASH"
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
@@ -130,6 +132,7 @@ Resources:
               Ref: ShowIDsSNSTopic
       Policies:
         - AWSLambdaBasicExecutionRole
+
   GetIdsFromNotion:
     Type: AWS::Serverless::Function
     Properties:
@@ -146,8 +149,6 @@ Resources:
             Ref: NotionSecretKey
           NOTION_DATABASE_ID:
             Ref: NotionDatabaseId
-          ENVIRONMENT_FILTER:
-            Fn::If: [isMain, "Prod", "Dev"]
       Events:
         ScheduleEvent:
           Type: Schedule
@@ -179,8 +180,29 @@ Resources:
             Ref: NotionSecretKey
           NOTION_DATABASE_ID:
             Ref: NotionDatabaseId
-          ENVIRONMENT_FILTER:
-            Fn::If: [isMain, "Prod", "Dev"]
+      Events:
+        ScheduleEvent:
+          Type: Schedule
+          Properties:
+            Enabled: True
+            Schedule:
+              Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - AmazonDynamoDBFullAccess
+
+  GetTMDBInfoSavedToDB:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/handlers/get_tmdb_data_saved_to_algolia
+      Layers:
+        - !Ref PythonProjectLayer
+      Environment:
+        Variables:
+          TMDB_API:
+            Ref: TmdbApi
+          TMDB_API_KEY:
+            Ref: TmdbApiKey
       Events:
         ScheduleEvent:
           Type: Schedule
@@ -231,6 +253,16 @@ Resources:
           - ""
           - - "/aws/lambda/"
             - Ref: GetNotionIdsSavedToDB
+
+  GetTMDBInfoSavedToDBLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
+      LogGroupName:
+        Fn::Join:
+          - ""
+          - - "/aws/lambda/"
+            - Ref: GetTMDBInfoSavedToDB
 
   #Layers
   PythonProjectLayer:

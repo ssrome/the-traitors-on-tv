@@ -45,9 +45,9 @@ services:
           --endpoint-url http://ttot-dynamodb-local:8000 \
           --table-name showsDB \
           --attribute-definitions \
-              AttributeName=id,AttributeType=N \
+              AttributeName=objectID,AttributeType=N \
           --key-schema \
-              AttributeName=id,KeyType=HASH \
+              AttributeName=objectID,KeyType=HASH \
           --provisioned-throughput \
               ReadCapacityUnits=1,WriteCapacityUnits=1 \
           || echo "Table already exists, skipping creation."
