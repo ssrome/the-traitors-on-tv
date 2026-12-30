@@ -194,7 +194,7 @@ Resources:
   GetTMDBInfoSavedToDB:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: src/handlers/get_tmdb_data_saved_to_algolia
+      CodeUri: src/handlers/get_tmdb_data_saved_to_db
       Layers:
         - !Ref PythonProjectLayer
       Environment:
