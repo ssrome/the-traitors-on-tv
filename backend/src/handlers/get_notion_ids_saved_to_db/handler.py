@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 import os
 from shared.dynamo_db import get_dynamodb_resource
 from shared.notion import get_info_from_notion
+from shared.date_helpers import get_date_now
 
 load_dotenv()
 
@@ -29,15 +30,16 @@ def handler(event, context):
                 temp_data_to_show = page["properties"]["Temp_Data"]["checkbox"]
 
                 item_to_save = {
-                        "id": tmdb_id,
-                        "show_type": tt_show_type,
-                        "temp_data_to_show": temp_data_to_show,
-                        "saved_to_algolia": False
+                        "objectID": tmdb_id,
+                        "showType": tt_show_type,
+                        "tempDataToShow": temp_data_to_show,
+                        "savedToAlgolia": False,
+                        "createdAt": get_date_now()
                     }
 
                 db_item = table.get_item(
                     Key={
-                        'id': tmdb_id
+                        'objectID': tmdb_id
                     }
                 )
 

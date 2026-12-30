@@ -1,5 +1,4 @@
 import requests
-from dotenv import load_dotenv
 import os
 
 def get_info_from_notion():

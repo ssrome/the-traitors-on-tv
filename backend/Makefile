@@ -50,6 +50,12 @@ GetNotionIdsSavedToDB:
 		--env-vars env.json \
 		-e ./events/scheduleEvent.json
 
+GetTMDBInfoSavedToDB:
+	sam local invoke GetTMDBInfoSavedToDB \
+		--docker-network app-network \
+		--env-vars env.json \
+		-e ./events/scheduleEvent.json
+
 delete:
 	cd src/layers && bash ./delete-files.sh
 
