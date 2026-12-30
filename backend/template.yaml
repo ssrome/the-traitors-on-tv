@@ -186,7 +186,7 @@ Resources:
           Properties:
             Enabled: True
             Schedule:
-              Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
+              Fn::If: [isMain, "cron(1 0 ? * * *)", "cron(1 0 ? * 2 *)"]
       Policies:
         - AWSLambdaBasicExecutionRole
         - AmazonDynamoDBFullAccess
