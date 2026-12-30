@@ -5,6 +5,6 @@ SCHEDULE_EVENT = {
   "account": "123456789012",
   "time": "1970-01-01T00:00:00Z",
   "region": "eu-west-1",
-  "resources": ["arn:aws:events:us-east-1:123456789012:rule/ExampleRule"],
+  "resources": ["arn:aws:events:eu-west-1:123456789012:rule/ExampleRule"],
   "detail": {}
 }

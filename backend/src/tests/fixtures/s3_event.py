@@ -3,7 +3,7 @@ S3_BUCKET_EVENT = {
     {
       "eventVersion": "2.0",
       "eventSource": "aws:s3",
-      "awsRegion": "eu-east-1",
+      "awsRegion": "eu-west-1",
       "eventTime": "1970-01-01T00:00:00.000Z",
       "eventName": "ObjectCreated:Put",
       "userIdentity": {
