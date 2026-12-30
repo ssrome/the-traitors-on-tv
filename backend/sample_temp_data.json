@@ -1,6 +1,7 @@
 {
-  "updatedTimestamp": "2026-12-27 15:56:04",
-  "theTraitorsShowType": "Main",
+  "createdAt": "2026-12-27 15:56:04",
+  "updatedAt": "2026-12-27 16:56:04",
+  "showType": "Main",
   "tempDataToShow": true,
   "name": "",
   "original_name": "",

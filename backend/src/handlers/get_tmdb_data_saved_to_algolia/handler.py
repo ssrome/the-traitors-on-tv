@@ -21,7 +21,7 @@ def handler(event, context):
 
     if("source" in event and event["source"] == "aws.events"):
         db_response = table.scan(
-            FilterExpression=Attr('temp_data_to_show').eq(False)
+            FilterExpression=Attr('tempDataToShow').eq(False)
             )
 
         if 'Items' in db_response:
@@ -37,7 +37,7 @@ def handler(event, context):
 
                     parsed_json = json.loads(migrate, parse_float=Decimal)
 
-                    item_to_save = {**item, **parsed_json, "updated_at": get_date_now()}
+                    item_to_save = {**item, **parsed_json, "updatedAt": get_date_now()}
 
                     saved_response = table.put_item(Item=item_to_save)
                     
