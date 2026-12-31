@@ -236,15 +236,17 @@ Resources:
           ALGOLIA_INDEX:
             Fn::If: [isMain, Ref: AlgoliaIndexProd, Ref: AlgoliaIndexDev]
       Events:
-        DynamoDBEvent:
+        DynamoDBStreamEvent:
           Type: DynamoDB
           Properties:
-            BatchSize: 1
+            BatchSize: 100
+            BisectBatchOnFunctionError: True
             Enabled: True
-            StartingPosition: "LATEST"
+            MaximumRetryAttempts: 3
+            StartingPosition: LATEST
             Stream: !GetAtt
               - showsDB
-              - Arn
+              - StreamArn
 
       Policies:
         - AWSLambdaBasicExecutionRole
