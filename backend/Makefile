@@ -32,8 +32,14 @@ stop-db:
 remove-dependancies-for-tests:
 	bash remove-dependancies-for-tests.sh
 
-python-layer:
-	cd src/layers/python_scripts && cp ../../../requirements.txt . && cp ../../shared/* . && bash ./0-editreqs.sh && ./1-install.sh && ./2-package.sh
+clean-up-files:
+	cd src/layers && bash ./delete-files.sh
+
+copy-shared-files:
+	cd src/layers/python_scripts && mkdir shared && cp ../../shared/* ./shared
+
+python-layer: copy-shared-files
+	cd src/layers/python_scripts && cp ../../../requirements.txt . && bash ./0-editreqs.sh && ./1-install.sh && ./2-package.sh && cd .. && bash ./delete-files.sh
 
 CallTmdbApi:
 	sam local invoke CallTmdbApi --env-vars env.json -e ./events/snsEvent.json
@@ -61,9 +67,6 @@ SaveDataToAlgolia: python-layer
 		--docker-network app-network \
 		--env-vars env.json \
 		-e ./events/dynamoDBEvent.json
-
-delete:
-	cd src/layers && bash ./delete-files.sh
 
 test:
 	make delete && pytest
