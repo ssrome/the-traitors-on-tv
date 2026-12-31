@@ -56,6 +56,12 @@ GetTMDBInfoSavedToDB:
 		--env-vars env.json \
 		-e ./events/scheduleEvent.json
 
+SaveDataToAlgolia:
+	sam local invoke SaveDataToAlgolia \
+		--docker-network app-network \
+		--env-vars env.json \
+		-e ./events/dynamoDBEvent.json
+
 delete:
 	cd src/layers && bash ./delete-files.sh
 

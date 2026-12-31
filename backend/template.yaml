@@ -214,6 +214,40 @@ Resources:
         - AWSLambdaBasicExecutionRole
         - AmazonDynamoDBFullAccess
 
+  SaveDataToAlgolia:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/handlers/save_data_to_algolia
+      Layers:
+        - !Ref PythonProjectLayer
+      Environment:
+        Variables:
+          ALGOLIA_APPLICATION_ID:
+            Ref: AlgoliaApplicationID
+          ALGOLIA_API_KEY:
+            Fn::If:
+              [
+                isMain,
+                Ref: AlgoliaObjectAPIKeyProd,
+                Ref: AlgoliaObjectAPIKeyDev,
+              ]
+          ALGOLIA_INDEX:
+            Fn::If: [isMain, Ref: AlgoliaIndexProd, Ref: AlgoliaIndexDev]
+      Events:
+        DynamoDBEvent:
+          Type: DynamoDB
+          Properties:
+            BatchSize: 1
+            Enabled: True
+            StartingPosition:
+            Stream: !GetAtt
+              - showsDB
+              - Arn
+
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - AmazonDynamoDBReadOnly
+
   # Lambda Permission
   InvokeCallTmdbApiRole:
     Type: AWS::Lambda::Permission
