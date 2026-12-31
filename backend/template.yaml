@@ -247,6 +247,7 @@ Resources:
       Policies:
         - AWSLambdaBasicExecutionRole
         - AmazonDynamoDBReadOnly
+        - AWSLambdaInvocation-DynamoDB
 
   # Lambda Permission
   InvokeCallTmdbApiRole:
