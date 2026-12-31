@@ -2,13 +2,13 @@
   "TableName": "showsDB",
   "AttributeDefinitions": [
     {
-      "AttributeName": "id",
+      "AttributeName": "objectID",
       "AttributeType": "S"
     }
   ],
   "KeySchema": [
     {
-      "AttributeName": "id",
+      "AttributeName": "objectID",
       "KeyType": "HASH"
     }
   ],
