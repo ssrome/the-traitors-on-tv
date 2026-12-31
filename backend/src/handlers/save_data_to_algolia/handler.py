@@ -28,7 +28,7 @@ def handler(event, context):
                     saved_response = save_to_algolia(item_to_save)
                     
                     object_ids_saved.append(saved_response)
-
+        print({ "ids_saved": object_ids_saved })
         response = {
             'message': object_ids_saved,
             'item_saved': len(object_ids_saved)
