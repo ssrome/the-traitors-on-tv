@@ -239,7 +239,6 @@ Resources:
           Properties:
             BatchSize: 1
             Enabled: True
-            StartingPosition:
             Stream: !GetAtt
               - showsDB
               - Arn
