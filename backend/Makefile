@@ -33,7 +33,7 @@ remove-dependancies-for-tests:
 	bash remove-dependancies-for-tests.sh
 
 python-layer:
-	cd src/layers/python_scripts && cp ../../../requirements.txt . && bash ./0-editreqs.sh && ./1-install.sh && ./2-package.sh
+	cd src/layers/python_scripts && cp ../../../requirements.txt . && cp ../../shared/* . && bash ./0-editreqs.sh && ./1-install.sh && ./2-package.sh
 
 CallTmdbApi:
 	sam local invoke CallTmdbApi --env-vars env.json -e ./events/snsEvent.json
@@ -41,22 +41,22 @@ CallTmdbApi:
 GetIds:
 	sam local invoke GetIds --env-vars env.json -e ./events/s3Event.json
 
-GetIdsFromNotion: 
+GetIdsFromNotion: python-layer
 	sam local invoke GetIdsFromNotion --env-vars env.json -e ./events/scheduleEvent.json
 
-GetNotionIdsSavedToDB: 
+GetNotionIdsSavedToDB: python-layer
 	sam local invoke GetNotionIdsSavedToDB \
 		--docker-network app-network \
 		--env-vars env.json \
 		-e ./events/scheduleEvent.json
 
-GetTMDBInfoSavedToDB:
+GetTMDBInfoSavedToDB: python-layer
 	sam local invoke GetTMDBInfoSavedToDB \
 		--docker-network app-network \
 		--env-vars env.json \
 		-e ./events/scheduleEvent.json
 
-SaveDataToAlgolia:
+SaveDataToAlgolia: python-layer
 	sam local invoke SaveDataToAlgolia \
 		--docker-network app-network \
 		--env-vars env.json \
