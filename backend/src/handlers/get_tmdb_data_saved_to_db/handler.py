@@ -3,6 +3,7 @@ import json
 import boto3
 from boto3.dynamodb.conditions import Attr
 from decimal import Decimal
+from time import sleep
 
 from shared.dynamo_db import get_dynamodb_resource
 from shared.date_helpers import get_date_now
@@ -44,6 +45,8 @@ def handler(event, context):
                     info_saved.append({ 'objectID': item_to_save['objectID'], 'original_name': item_to_save['original_name'] })
                 else: 
                     response = "There was an error"
+
+                sleep(3)
 
             response = {
                 "message": info_saved,
