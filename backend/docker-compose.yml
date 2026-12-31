@@ -45,7 +45,7 @@ services:
           --endpoint-url http://ttot-dynamodb-local:8000 \
           --table-name showsDB \
           --attribute-definitions \
-              AttributeName=objectID,AttributeType=N \
+              AttributeName=objectID,AttributeType=S \
           --key-schema \
               AttributeName=objectID,KeyType=HASH \
           --provisioned-throughput \

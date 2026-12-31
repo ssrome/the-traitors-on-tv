@@ -3,8 +3,8 @@
     {
       "PutRequest": {
         "Item": {
-          "created_at": { "S": "2026-08-03 22:59:00.771Z" },
-          "objectID": { "N": "2" },
+          "createdAt": { "S": "2026-08-03 22:59:00" },
+          "objectID": { "S": "2" },
           "tempDataToShow": { "BOOL": true },
           "showType": { "S": "Main" },
           "savedToAlgolia": { "BOOL": false }
@@ -14,8 +14,8 @@
     {
       "PutRequest": {
         "Item": {
-          "created_at": { "S": "2026-08-03 22:59:00.771Z" },
-          "objectID": { "N": "215307" },
+          "createdAt": { "S": "2026-08-03 22:59:00" },
+          "objectID": { "S": "215307" },
           "tempDataToShow": { "BOOL": false },
           "showType": { "S": "Main" },
           "savedToAlgolia": { "BOOL": false }
@@ -25,8 +25,8 @@
     {
       "PutRequest": {
         "Item": {
-          "created_at": { "S": "2026-08-03 22:59:00.771Z" },
-          "objectID": { "N": "239839" },
+          "createdAt": { "S": "2026-08-03 22:59:00" },
+          "objectID": { "S": "239839" },
           "tempDataToShow": { "BOOL": false },
           "showType": { "S": "Main" },
           "savedToAlgolia": { "BOOL": false }

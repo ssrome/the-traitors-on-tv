@@ -25,7 +25,7 @@ def handler(event, context):
             response_json = notion_response.json()
 
             for page in response_json["results"]:
-                tmdb_id = page["properties"]["TMDB_Id"]["number"]
+                tmdb_id = str(page["properties"]["TMDB_Id"]["number"])
                 tt_show_type = page["properties"]["Type"]["select"]["name"]
                 temp_data_to_show = page["properties"]["Temp_Data"]["checkbox"]
 
