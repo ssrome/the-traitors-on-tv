@@ -73,7 +73,7 @@ Resources:
     Properties:
       AttributeDefinitions:
         - AttributeName: "objectID"
-          AttributeType: "N"
+          AttributeType: "S"
       BillingMode: PROVISIONED
 
       KeySchema:
