@@ -85,6 +85,8 @@ Resources:
       ProvisionedThroughput:
         ReadCapacityUnits: 1
         WriteCapacityUnits: 1
+      StreamSpecification:
+        StreamViewType: "KEYS_ONLY"
 
   # SNS Topic
   ShowIDsSNSTopic:
@@ -194,7 +196,7 @@ Resources:
   GetTMDBInfoSavedToDB:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: src/handlers/get_tmdb_data_saved_to_algolia
+      CodeUri: src/handlers/get_tmdb_data_saved_to_db
       Layers:
         - !Ref PythonProjectLayer
       Environment:
@@ -213,6 +215,43 @@ Resources:
       Policies:
         - AWSLambdaBasicExecutionRole
         - AmazonDynamoDBFullAccess
+
+  SaveDataToAlgolia:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/handlers/save_data_to_algolia
+      Layers:
+        - !Ref PythonProjectLayer
+      Environment:
+        Variables:
+          ALGOLIA_APPLICATION_ID:
+            Ref: AlgoliaApplicationID
+          ALGOLIA_API_KEY:
+            Fn::If:
+              [
+                isMain,
+                Ref: AlgoliaObjectAPIKeyProd,
+                Ref: AlgoliaObjectAPIKeyDev,
+              ]
+          ALGOLIA_INDEX:
+            Fn::If: [isMain, Ref: AlgoliaIndexProd, Ref: AlgoliaIndexDev]
+      Events:
+        DynamoDBStreamEvent:
+          Type: DynamoDB
+          Properties:
+            BatchSize: 100
+            BisectBatchOnFunctionError: True
+            Enabled: True
+            MaximumRetryAttempts: 3
+            StartingPosition: LATEST
+            Stream: !GetAtt
+              - showsDB
+              - StreamArn
+
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - AmazonDynamoDBReadOnlyAccess
+        - AWSLambdaInvocation-DynamoDB
 
   # Lambda Permission
   InvokeCallTmdbApiRole:
