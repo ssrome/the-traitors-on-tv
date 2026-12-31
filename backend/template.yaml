@@ -151,13 +151,13 @@ Resources:
             Ref: NotionSecretKey
           NOTION_DATABASE_ID:
             Ref: NotionDatabaseId
-      Events:
-        ScheduleEvent:
-          Type: Schedule
-          Properties:
-            Enabled: True
-            Schedule:
-              Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
+      # Events:
+      #   ScheduleEvent:
+      #     Type: Schedule
+      #     Properties:
+      #       Enabled: True
+      #       Schedule:
+      #         Fn::If: [isMain, "cron(1 5 ? * * *)", "cron(1 0 ? * 2 *)"]
       Policies:
         - AWSLambdaBasicExecutionRole
         - Version: "2012-10-17"
