@@ -209,7 +209,7 @@ Resources:
           Properties:
             Enabled: True
             Schedule:
-              Fn::If: [isMain, "rate(12 hours)", "cron(1 0 ? * 2 *)"]
+              Fn::If: [isMain, "rate(12 hours)", "rate(7 days)"]
       Policies:
         - AWSLambdaBasicExecutionRole
         - AmazonDynamoDBFullAccess
